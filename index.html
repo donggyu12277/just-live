@@ -15,36 +15,57 @@
     .sub { color:var(--muted); font-size:14px; margin-bottom:12px; }
     .help { margin-top:12px; color:var(--muted); font-size:13px; }
     .tabs { border:1px solid var(--border); border-radius:12px; overflow:hidden; background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.04); }
+
+    /* 검색 바 */
+    .searchbar { display:flex; gap:8px; align-items:center; padding:12px; border-bottom:1px solid var(--border); background:#fff; }
+    .searchbar input[type="text"] {
+      flex:1; padding:10px 12px; border:1px solid var(--border); border-radius:8px; font-size:14px;
+    }
+    .searchbar button {
+      border:1px solid var(--border); background:#fff; padding:10px 12px; border-radius:8px; cursor:pointer; font-size:14px; color:var(--muted);
+    }
+
     .tablist { display:flex; gap:8px; padding:10px; border-bottom:1px solid var(--border); flex-wrap:wrap; background:#fff; }
     .tablist button {
       border:1px solid var(--border); background:#fff; padding:8px 14px; border-radius:8px; cursor:pointer;
       font-size:14px; color:var(--muted);
     }
     .tablist button[aria-selected="true"] { color:var(--accent); border-color:var(--accent); background:var(--accent-bg); font-weight:600; }
+
     .tabpanel { display:none; padding:16px; }
     .tabpanel.active { display:block; }
+
     table { width:100%; border-collapse:collapse; margin-top:8px; }
     th,td { border:1px solid var(--border); padding:10px 12px; text-align:left; font-size:14px; }
     th { background:#f8fafc; font-weight:600; }
     tbody tr:nth-child(odd) { background:var(--stripe); }
     .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:12px; border:1px solid var(--border); color:var(--muted); background:#fff; }
     .soldout { color:#b91c1c; border-color:#fecaca; background:#fef2f2; }
-    @media (max-width:640px){ th:nth-child(2), td:nth-child(2){ display:none; } } /* 모바일에서 '용량' 감춤(원하면 제거) */
+
+    mark { background:#fff3b0; padding:0 2px; border-radius:3px; }
+
   </style>
 </head>
 <body>
-  <h1>유통기한 표</h1>
-  <div class="sub">상단 탭을 클릭해 분류별 유통기한 확인이 가능합니다.
+  <h1>상품별 유통기한</h1>
+  <div class="sub">상단 탭을 클릭해 분류별 유통기한 확인이 가능합니다.</div>
 
   <div class="tabs" id="expiryTabs">
+    <!-- 검색 바 (활성 탭만 필터) -->
+    <div class="searchbar">
+      <input id="searchInput" type="text" placeholder="현재 탭에서 상품명 검색 (예: 라벤더, 허브, 오일)" />
+      <button id="clearBtn">지우기</button>
+    </div>
+
     <div class="tablist" role="tablist" aria-label="분류 선택">
       <button role="tab" aria-selected="true"  aria-controls="panel-cat-0" id="tab-cat-0">허브오일</button>
-      <button role="tab" aria-selected="false" aria-controls="panel-cat-1" id="tab-cat-1">허브 크림</button>
-      <button role="tab" aria-selected="false" aria-controls="panel-cat-2" id="tab-cat-2">페이스</button>
-      <button role="tab" aria-selected="false" aria-controls="panel-cat-3" id="tab-cat-3">바스&샤워</button>
-      <button role="tab" aria-selected="false" aria-controls="panel-cat-4" id="tab-cat-4">헤어</button>
-      <button role="tab" aria-selected="false" aria-controls="panel-cat-5" id="tab-cat-5">바디케어</button>
-      <button role="tab" aria-selected="false" aria-controls="panel-cat-6" id="tab-cat-6">홈&ETC</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-cat-1" id="tab-cat-1">허브 크림 30ml & 60ml</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-cat-2" id="tab-cat-2">허브 크림 100ml</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-cat-3" id="tab-cat-3">페이스</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-cat-4" id="tab-cat-4">바스&샤워</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-cat-5" id="tab-cat-5">헤어</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-cat-6" id="tab-cat-6">바디케어</button>
+      <button role="tab" aria-selected="false" aria-controls="panel-cat-7" id="tab-cat-7">홈&ETC</button>
     </div>
 
     <!-- 패널(내용은 JS가 주입) -->
@@ -55,9 +76,8 @@
     <section id="panel-cat-4" class="tabpanel" role="tabpanel" aria-labelledby="tab-cat-4"></section>
     <section id="panel-cat-5" class="tabpanel" role="tabpanel" aria-labelledby="tab-cat-5"></section>
     <section id="panel-cat-6" class="tabpanel" role="tabpanel" aria-labelledby="tab-cat-6"></section>
+    <section id="panel-cat-7" class="tabpanel" role="tabpanel" aria-labelledby="tab-cat-7"></section>
   </div>
-
-
 
   <script>
     /* ===== ① 데이터만 수정하면 됩니다 ===== */
@@ -68,43 +88,83 @@
         { name: "31 허브 오일", size: "80ml", expiry: "2027-04" },
         { name: "오렌지 오일",   size: "10ml", expiry: "2026-04" },
         { name: "메이창 오일",   size: "10ml", expiry: "2026-12" },
-        { name: "레몬 오일",   size: "10ml", expiry: "2026-06" },
-        { name: "에너지 플러스 오일",   size: "10ml", expiry: "2026-05" },
+        { name: "레몬 오일",     size: "10ml", expiry: "2026-06" },
+        { name: "에너지 플러스 오일", size: "10ml", expiry: "2026-05" },
         { name: "티트리 오일",   size: "10ml", expiry: "2026-09" },
         { name: "유칼리 오일",   size: "10ml", expiry: "2027-05" },
-        { name: "파인 오일",   size: "10ml", expiry: "2026-11" },
-        { name: "3민트 믹스 오일",   size: "10ml", expiry: "2026-09" },
-        { name: "안티 스트레스 오일",   size: "10ml", expiry: "2027-02" },
+        { name: "파인 오일",     size: "10ml", expiry: "2026-11" },
+        { name: "3민트 믹스 오일", size: "10ml", expiry: "2026-09" },
+        { name: "안티 스트레스 오일", size: "10ml", expiry: "2027-02" },
         { name: "라벤더 오일",   size: "10ml", expiry: "2026-06" },
-        { name: "화이트 블로썸 오일",   size: "10ml", expiry: "2027-03" },
-        { name: "메디테이션 오일",   size: "10ml", expiry: "2026-08" },
-        { name: "트루러브 오일",   size: "10ml", expiry: "2026-06" },
-        { name: "팔마로사사 오일",   size: "10ml", expiry: "품절" }
+        { name: "화이트 블로썸 오일", size: "10ml", expiry: "2027-03" },
+        { name: "메디테이션 오일", size: "10ml", expiry: "2026-08" },
+        { name: "트루러브 오일", size: "10ml", expiry: "2026-06" },
+        { name: "팔마로사 오일", size: "10ml", expiry: "품절" }
       ],
-      "허브 크림": [
+      "허브 크림 30ml & 60ml": [
+        { name: "마로니에 젤", size: "30ml", expiry: "품절" },
+        { name: "백리향 크림", size: "30ml", expiry: "품절" },
+        { name: "아욱 크림", size: "30ml", expiry: "품절" },
+        { name: "카모마일 핸드크림", size: "60ml", expiry: "2027-06" },
+        { name: "카렌듈라 크림", size: "30ml", expiry: "품절" },
+        { name: "아르니카 크림젤", size: "30ml", expiry: "2027-01" },
+        { name: "티트리 크림", size: "30ml", expiry: "2027-02" },
+        { name: "가든크레스 크림", size: "30ml", expiry: "2027-01" },
+        { name: "산액티브 크림", size: "30ml", expiry: "2026-05" },
+        { name: "노간주 크림", size: "30ml", expiry: "품절" },
+        { name: "라멜로뎀 크림", size: "30ml", expiry: "2026-08" },
+        { name: "라벤더 크림", size: "30ml", expiry: "2026-12" },
+        { name: "라벤더 크림", size: "36ml", expiry: "" },
+        { name: "바디 프레쉬 젤", size: "30ml", expiry: "2026-04" },
+        { name: "페디 크림", size: "30ml", expiry: "품절" },
+      ],
+      "허브 크림 100ml": [
         { name: "카모마일 핸드크림", size: "60ml × 1", expiry: "2027-06" }
       ],
-      "페이스": [],
-      "바스&샤워": [],
-      "헤어": [],
-      "바디케어": [],
-      "홈&ETC": []
+      "페이스": [
+
+      ],
+      "바스&샤워": [
+
+      ],
+      "헤어": [
+
+      ],
+      "바디케어": [
+
+      ],
+      "홈&ETC": [
+        
+      ]
     };
 
-    /* ===== ② 렌더링 로직 ===== */
-    const categories = ["허브오일","허브 크림","페이스","바스&샤워","헤어","바디케어","홈&ETC"];
+    /* ===== ② 유틸: 강조(하이라이트) ===== */
+    function escapeRegExp(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+    function highlight(text, query){
+      if(!query) return text;
+      const re = new RegExp(escapeRegExp(query), "gi");
+      return text.replace(re, m => `<mark>${m}</mark>`);
+    }
+
+    /* ===== ③ 렌더링 로직 ===== */
+    const categories = ["허브오일","허브 크림 30ml & 60ml","허브 크림 100ml","페이스","바스&샤워","헤어","바디케어","홈&ETC"];
+    let currentQuery = ""; // 현재 검색어
 
     function renderTable(category, panelEl){
       const rows = data[category] || [];
-      const bodyRows = rows.length
-        ? rows.map(r => `
+      const filtered = !currentQuery
+        ? rows
+        : rows.filter(r => (r.name||"").toLowerCase().includes(currentQuery.toLowerCase()));
+
+      const bodyRows = filtered.length
+        ? filtered.map(r => `
             <tr>
-              <td>${r.name}</td>
+              <td>${highlight(r.name, currentQuery)}</td>
               <td>${r.size || ""}</td>
               <td>${r.expiry === "품절" ? '<span class="pill soldout">품절</span>' : (r.expiry || "")}</td>
             </tr>
           `).join("")
-        : `<tr><td colspan="3" style="color:#6b7280">등록된 항목이 없습니다</td></tr>`;
+        : `<tr><td colspan="3" style="color:#6b7280">검색 결과가 없습니다</td></tr>`;
 
       panelEl.innerHTML = `
         <div class="sub">표시 단위: YYYY-MM</div>
@@ -115,17 +175,22 @@
     }
 
     // 초기 렌더
-    categories.forEach((c,i)=> renderTable(c, document.getElementById(`panel-cat-${i}`)));
+    const panels = categories.map((_,i)=> document.getElementById(`panel-cat-${i}`));
+    categories.forEach((c,i)=> renderTable(c, panels[i]));
 
     // 탭 동작
     const tablist = document.querySelector('#expiryTabs .tablist');
     const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
-    const panels = categories.map((_,i)=> document.getElementById(`panel-cat-${i}`));
 
     function activateTab(tab){
       tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
       panels.forEach(p => p.classList.toggle('active', p.id === tab.getAttribute('aria-controls')));
       tab.focus();
+
+      // 탭 전환 시에도 현재 검색어 유지하여 해당 탭을 즉시 필터링
+      const idx = tabs.indexOf(tab);
+      const cat = categories[idx];
+      renderTable(cat, panels[idx]);
     }
 
     tablist.addEventListener('click', (e) => {
@@ -140,8 +205,37 @@
       if (e.key === 'Home')       { e.preventDefault(); activateTab(tabs[0]); }
       if (e.key === 'End')        { e.preventDefault(); activateTab(tabs[tabs.length-1]); }
     });
+
+    // 검색 동작 (활성 탭만 필터)
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearBtn');
+
+    function getActiveTabIndex(){
+      return tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+    }
+
+    function reRenderActive(){
+      const idx = getActiveTabIndex();
+      const cat = categories[idx];
+      renderTable(cat, panels[idx]);
+    }
+
+    // 입력 즉시 필터링
+    searchInput.addEventListener('input', () => {
+      currentQuery = searchInput.value.trim();
+      reRenderActive();
+    });
+
+    // 지우기
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = "";
+      currentQuery = "";
+      reRenderActive();
+      searchInput.focus();
+    });
   </script>
 </body>
 </html>
+
 
 
